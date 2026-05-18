@@ -4,7 +4,12 @@ from __future__ import annotations
 
 import json
 
-from math_to_manim.agents.base import StageAgent, mark_sdk_metadata, run_structured_sdk_agent
+from math_to_manim.agents.base import (
+    StageAgent,
+    mark_sdk_metadata,
+    run_codex_cli_artifact,
+    run_structured_sdk_agent,
+)
 from math_to_manim.schemas import MathPacket, StoryboardScene, VisualStoryboard
 
 
@@ -13,15 +18,26 @@ class StoryboardAgent(StageAgent[MathPacket, VisualStoryboard]):
 
     def run(self, math_packet: MathPacket) -> VisualStoryboard:
         if not self.config.deterministic:
+            instructions = (
+                "Design a visual storyboard before code. Each scene needs concrete visual "
+                "actions, camera notes, timing, concept ids, and metadata such as visual_metaphor, "
+                "objects, color_roles, text_overlays, equation_overlays, transition, and "
+                "manim_primitives. Favor actual educational animation beats over generic title cards."
+            )
+            prompt = json.dumps(math_packet.to_public_dict(), indent=2)
+            artifact = run_codex_cli_artifact(
+                config=self.config,
+                agent_name=self.name,
+                instructions=instructions,
+                prompt=prompt,
+                output_type=VisualStoryboard,
+            )
+            if artifact is not None:
+                return artifact
             artifact = run_structured_sdk_agent(
                 name="VisualStoryboardAgent",
-                instructions=(
-                    "Design a visual storyboard before code. Each scene needs concrete visual "
-                    "actions, camera notes, timing, concept ids, and metadata such as visual_metaphor, "
-                    "objects, color_roles, text_overlays, equation_overlays, transition, and "
-                    "manim_primitives. Favor actual educational animation beats over generic title cards."
-                ),
-                prompt=json.dumps(math_packet.to_public_dict(), indent=2),
+                instructions=instructions,
+                prompt=prompt,
                 model=self.config.model,
                 output_type=VisualStoryboard,
             )

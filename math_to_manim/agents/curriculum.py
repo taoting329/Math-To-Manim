@@ -4,7 +4,12 @@ from __future__ import annotations
 
 import json
 
-from math_to_manim.agents.base import StageAgent, mark_sdk_metadata, run_structured_sdk_agent
+from math_to_manim.agents.base import (
+    StageAgent,
+    mark_sdk_metadata,
+    run_codex_cli_artifact,
+    run_structured_sdk_agent,
+)
 from math_to_manim.schemas import CurriculumModule, CurriculumPlan, CurriculumStep, KnowledgeGraph
 
 
@@ -13,14 +18,25 @@ class CurriculumAgent(StageAgent[KnowledgeGraph, CurriculumPlan]):
 
     def run(self, graph: KnowledgeGraph) -> CurriculumPlan:
         if not self.config.deterministic:
+            instructions = (
+                "Convert a prerequisite graph into a short teachable sequence for a Manim video. "
+                "Order concepts foundation-first. Compress prerequisites when needed. "
+                "Create clear CurriculumStep objectives that can become visual scenes."
+            )
+            prompt = json.dumps(graph.to_public_dict(), indent=2)
+            artifact = run_codex_cli_artifact(
+                config=self.config,
+                agent_name=self.name,
+                instructions=instructions,
+                prompt=prompt,
+                output_type=CurriculumPlan,
+            )
+            if artifact is not None:
+                return artifact
             artifact = run_structured_sdk_agent(
                 name="CurriculumAgent",
-                instructions=(
-                    "Convert a prerequisite graph into a short teachable sequence for a Manim video. "
-                    "Order concepts foundation-first. Compress prerequisites when needed. "
-                    "Create clear CurriculumStep objectives that can become visual scenes."
-                ),
-                prompt=json.dumps(graph.to_public_dict(), indent=2),
+                instructions=instructions,
+                prompt=prompt,
                 model=self.config.model,
                 output_type=CurriculumPlan,
             )

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import sys
 
 import pytest
 
@@ -112,6 +113,17 @@ def test_optional_rendering_wrappers_skip_missing_binaries(tmp_path) -> None:
     assert probe.skipped and not probe.ok
     assert frame.skipped and not frame.ok
     assert sheet.skipped and not sheet.ok
+
+
+def test_manim_rendering_falls_back_to_current_python_module(tmp_path, monkeypatch) -> None:
+    scene_file = tmp_path / "scene.py"
+    scene_file.write_text("from manim import Scene\n", encoding="utf-8")
+    monkeypatch.setattr("math_to_manim.rendering.manim.resolve_binary", lambda _binary: None)
+
+    manim = render_manim_scene(scene_file, dry_run=True)
+
+    assert manim.ok and manim.skipped
+    assert tuple(manim.command[:3]) == (sys.executable, "-m", "manim")
 
 
 def test_video_scoring_is_weighted_and_deterministic() -> None:

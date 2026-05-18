@@ -4,7 +4,12 @@ from __future__ import annotations
 
 import json
 
-from math_to_manim.agents.base import StageAgent, mark_sdk_metadata, run_structured_sdk_agent
+from math_to_manim.agents.base import (
+    StageAgent,
+    mark_sdk_metadata,
+    run_codex_cli_artifact,
+    run_structured_sdk_agent,
+)
 from math_to_manim.schemas import ManimAnimationSpec, ManimObjectSpec, ManimSceneSpec, VisualStoryboard
 
 
@@ -13,15 +18,26 @@ class SceneSpecAgent(StageAgent[VisualStoryboard, ManimSceneSpec]):
 
     def run(self, storyboard: VisualStoryboard) -> ManimSceneSpec:
         if not self.config.deterministic:
+            instructions = (
+                "Translate the storyboard into an implementable Manim CE scene spec. "
+                "Use one scene_name ending in Scene. Include concrete objects, animation "
+                "steps, camera/config notes, code requirements, and metadata with a timeline. "
+                "The spec must be practical for code generation, not just descriptive."
+            )
+            prompt = json.dumps(storyboard.to_public_dict(), indent=2)
+            artifact = run_codex_cli_artifact(
+                config=self.config,
+                agent_name=self.name,
+                instructions=instructions,
+                prompt=prompt,
+                output_type=ManimSceneSpec,
+            )
+            if artifact is not None:
+                return artifact
             artifact = run_structured_sdk_agent(
                 name="SceneSpecAgent",
-                instructions=(
-                    "Translate the storyboard into an implementable Manim CE scene spec. "
-                    "Use one scene_name ending in Scene. Include concrete objects, animation "
-                    "steps, camera/config notes, code requirements, and metadata with a timeline. "
-                    "The spec must be practical for code generation, not just descriptive."
-                ),
-                prompt=json.dumps(storyboard.to_public_dict(), indent=2),
+                instructions=instructions,
+                prompt=prompt,
                 model=self.config.model,
                 output_type=ManimSceneSpec,
             )

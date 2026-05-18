@@ -28,10 +28,11 @@ directory (`intent.json`, `knowledge_graph.json`, and so on). `trace.jsonl` reco
 of “typed pipeline”: the disk layout mirrors the control flow.
 
 **LLM vs deterministic:** when `RuntimeConfig.deterministic` is false (default),
-planning stages call `run_structured_sdk_agent()` and return Pydantic artifacts.
-When deterministic, stages fall back to scaffolded graphs or templates so CI and
-offline runs stay reproducible. Code generation uses the Agents SDK,
-`CodexCliProvider`, or a tiny deterministic Manim stub—see `ManimCodeAgent`.
+model-backed stages use the configured provider. `codegen_provider="codex-cli"`
+routes planning artifacts, Manim code generation, and repair through the local
+Codex CLI login; `codegen_provider="openai-agents"` uses
+`run_structured_sdk_agent()` where available. When deterministic, stages fall
+back to scaffolded graphs or templates so CI and offline runs stay reproducible.
 Rendering and static validation are tool-backed (Python AST, subprocess Manim).
 
 **Mermaid in docs:** GitHub renders fenced `mermaid` blocks in Markdown. If you

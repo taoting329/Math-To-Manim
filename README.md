@@ -261,9 +261,9 @@ The package list lives in [`requirements-system.txt`](requirements-system.txt).
 
 ---
 
-## Codex CLI codegen path
+## Codex CLI provider path
 
-Math-To-Manim can keep the typed planning pipeline while sending the Manim codegen and repair loop through a locally authenticated Codex CLI session.
+Math-To-Manim can route model-backed planning, Manim codegen, and repair stages through a locally authenticated Codex CLI session. This path does not require `OPENAI_API_KEY`; it uses whatever local Codex CLI login is already available.
 
 Check Codex first:
 
@@ -272,17 +272,16 @@ codex --version
 codex exec "Say ready from inside this repo"
 ```
 
-Then route codegen through Codex:
+Then route the model-backed stages through Codex:
 
 ```bash
 math-to-manim generate "Explain derivatives as slopes with a cinematic tangent-line reveal" \
   --codegen-provider codex-cli \
-  --codex-full-auto \
   --style cinematic \
   --quality l
 ```
 
-Earlier planning stages remain on the typed adapters; only the generated-code and repair stages move first. That makes the migration incremental instead of all-or-nothing.
+Use `--deterministic` only when you want the offline scaffold path; deterministic mode intentionally skips Codex and all other model adapters.
 
 ---
 

@@ -5,7 +5,12 @@ from __future__ import annotations
 import json
 import re
 
-from math_to_manim.agents.base import StageAgent, mark_sdk_metadata, run_structured_sdk_agent
+from math_to_manim.agents.base import (
+    StageAgent,
+    mark_sdk_metadata,
+    run_codex_cli_artifact,
+    run_structured_sdk_agent,
+)
 from math_to_manim.schemas import ConceptIntent, KnowledgeGraph, KnowledgeGraphEdge, KnowledgeGraphNode
 
 
@@ -14,16 +19,27 @@ class PrerequisiteGraphAgent(StageAgent[ConceptIntent, KnowledgeGraph]):
 
     def run(self, intent: ConceptIntent) -> KnowledgeGraph:
         if not self.config.deterministic:
+            instructions = (
+                "Build a reverse prerequisite DAG for an educational animation. "
+                "Use stable lowercase slug ids. The root_node_id must be the target concept. "
+                "For each prerequisite edge, source is the prerequisite node and target is the "
+                "concept it enables, with relationship='prerequisite'. Avoid duplicates, "
+                "dangling edges, and cycles."
+            )
+            prompt = json.dumps(intent.to_public_dict(), indent=2)
+            artifact = run_codex_cli_artifact(
+                config=self.config,
+                agent_name=self.name,
+                instructions=instructions,
+                prompt=prompt,
+                output_type=KnowledgeGraph,
+            )
+            if artifact is not None:
+                return artifact
             artifact = run_structured_sdk_agent(
                 name="PrerequisiteGraphAgent",
-                instructions=(
-                    "Build a reverse prerequisite DAG for an educational animation. "
-                    "Use stable lowercase slug ids. The root_node_id must be the target concept. "
-                    "For each prerequisite edge, source is the prerequisite node and target is the "
-                    "concept it enables, with relationship='prerequisite'. Avoid duplicates, "
-                    "dangling edges, and cycles."
-                ),
-                prompt=json.dumps(intent.to_public_dict(), indent=2),
+                instructions=instructions,
+                prompt=prompt,
                 model=self.config.model,
                 output_type=KnowledgeGraph,
             )

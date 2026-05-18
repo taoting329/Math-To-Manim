@@ -59,7 +59,7 @@ class RuntimeConfig:
             trace_enabled=os.getenv("M2M2_TRACE", "1") not in {"0", "false", "False"},
             deterministic=os.getenv("M2M2_DETERMINISTIC", "0") in {"1", "true", "True"},
             codegen_provider=os.getenv("M2M2_CODEGEN_PROVIDER", os.getenv("M2M2_PROVIDER", "openai-agents")),
-            codex_command=os.getenv("M2M2_CODEX_COMMAND", "codex"),
+            codex_command=os.getenv("M2M2_CODEX_COMMAND", "codex.cmd" if os.name == "nt" else "codex"),
             codex_full_auto=os.getenv("M2M2_CODEX_FULL_AUTO", "0") in {"1", "true", "True"},
             codex_timeout_seconds=float(os.getenv("M2M2_CODEX_TIMEOUT_SECONDS", "900")),
             codex_workdir=Path(codex_workdir) if codex_workdir else None,

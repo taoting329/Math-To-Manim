@@ -273,7 +273,7 @@ hermes -z "Inspect this M2M2 repo and verify the README, AGENTS.md, pyproject en
 - `subagent-driven-development` — split larger tasks across file-boundary-safe workers, e.g. one for schemas/tests, one for CLI, one for docs.
 - `requesting-code-review` — request review before committing schema/provider/security/render changes.
 - `github-pr-workflow` — commit, push, create/update PRs, and verify remote state when the user asks.
-- `codex` — use when working specifically on the Codex CLI-backed codegen provider or Codex developer workflow.
+- `codex` — use when working specifically on the Codex CLI-backed model provider or Codex developer workflow.
 
 ### If a skill is missing
 

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import importlib.util
 from pathlib import Path
 import subprocess
+import sys
 
 from .commands import ToolResult, resolve_binary
 
@@ -40,9 +42,9 @@ def render_manim_scene(
     """
 
     source = Path(source_path).resolve()
-    binary = resolve_binary(manim_bin)
+    command_prefix = _resolve_manim_command(manim_bin)
     flag = _quality_flag(quality)
-    command = [binary or manim_bin, flag, str(source)]
+    command = [*command_prefix, flag, str(source)]
     if scene_name:
         command.append(scene_name)
     if output_dir is not None:
@@ -50,7 +52,7 @@ def render_manim_scene(
         media_dir.mkdir(parents=True, exist_ok=True)
         command.extend(["--media_dir", str(media_dir)])
 
-    if binary is None:
+    if command_prefix == [manim_bin]:
         return ToolResult(False, True, tuple(command), reason=f"Manim binary not found: {manim_bin}")
     if dry_run:
         return ToolResult(True, True, tuple(command), reason="dry run", metadata={"quality": quality})
@@ -96,6 +98,15 @@ def _quality_flag(quality: str) -> str:
     except KeyError as exc:
         valid = ", ".join(sorted(QUALITY_FLAGS))
         raise ValueError(f"Unknown Manim quality '{quality}'. Valid values: {valid}") from exc
+
+
+def _resolve_manim_command(manim_bin: str) -> list[str]:
+    binary = resolve_binary(manim_bin)
+    if binary is not None:
+        return [binary]
+    if manim_bin == "manim" and importlib.util.find_spec("manim") is not None:
+        return [sys.executable, "-m", "manim"]
+    return [manim_bin]
 
 
 def _discover_rendered_video(media_dir: Path | None) -> Path | None:

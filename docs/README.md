@@ -22,6 +22,9 @@ Agents SDK refactor.
   animation intuition, Manim patterns, review loops, and ethical inspiration.
 - [Migration notes](MIGRATION_NOTES.md) summarizes the move from public
   Math-To-Manim into this refactor.
+- [Codex CLI provider runbook](CODEX_CLI_PROVIDER_RUNBOOK.md) records the
+  Windows, subprocess, JSON parsing, and verification lessons from routing all
+  model-backed stages through local Codex CLI.
 
 ## Current Fixtures
 

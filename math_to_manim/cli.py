@@ -30,9 +30,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--codegen-provider",
         choices=["openai-agents", "codex-cli"],
         default=None,
-        help="Provider for Manim codegen/repair stages; codex-cli uses local Codex subscription login",
+        help="Provider for model-backed stages; codex-cli uses local Codex subscription login",
     )
-    generate.add_argument("--codex-full-auto", action="store_true", help="Pass --full-auto to codex exec")
+    generate.add_argument(
+        "--codex-full-auto",
+        action="store_true",
+        help="Accepted for compatibility; prompt-only Codex provider calls do not require it",
+    )
     generate.add_argument("--json", action="store_true", help="Print the full AnimationPackage JSON")
 
     inspect_run = subparsers.add_parser("inspect-run", help="Print a run manifest")

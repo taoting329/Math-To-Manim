@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import json
 import os
-from typing import Any, Callable, Generic, TypeVar
+from typing import Any, Callable, Generic, TypeVar, cast
 
 from math_to_manim.config import RuntimeConfig, load_env_file
 
@@ -153,6 +153,32 @@ def run_structured_sdk_agent(
     if isinstance(output, output_type):
         return output
     return output_type.model_validate(output)
+
+
+def run_codex_cli_artifact(
+    *,
+    config: RuntimeConfig,
+    agent_name: str,
+    instructions: str,
+    prompt: str,
+    output_type: type[OutputT],
+) -> OutputT | None:
+    """Run a typed stage through Codex CLI when configured."""
+
+    if config.codegen_provider != "codex-cli":
+        return None
+
+    from math_to_manim.providers import CodexCliProvider
+
+    return cast(
+        OutputT,
+        CodexCliProvider(config).run_artifact(
+            agent_name=agent_name,
+            instructions=instructions,
+            prompt=prompt,
+            output_type=output_type,
+        ),
+    )
 
 
 def mark_sdk_metadata(artifact: OutputT, *, agent_name: str, model: str) -> OutputT:

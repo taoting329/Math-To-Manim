@@ -4,7 +4,12 @@ from __future__ import annotations
 
 import json
 
-from math_to_manim.agents.base import StageAgent, mark_sdk_metadata, run_structured_sdk_agent
+from math_to_manim.agents.base import (
+    StageAgent,
+    mark_sdk_metadata,
+    run_codex_cli_artifact,
+    run_structured_sdk_agent,
+)
 from math_to_manim.schemas import CurriculumPlan, Equation, MathPacket
 
 
@@ -13,15 +18,26 @@ class MathAgent(StageAgent[CurriculumPlan, MathPacket]):
 
     def run(self, curriculum: CurriculumPlan) -> MathPacket:
         if not self.config.deterministic:
+            instructions = (
+                "Create the mathematical packet for the curriculum. Include definitions, "
+                "assumptions, key LaTeX equations that are safe for Manim MathTex, worked "
+                "examples, common errors, and notes about rendering risks. Keep notation "
+                "minimal and pedagogically sound."
+            )
+            prompt = json.dumps(curriculum.to_public_dict(), indent=2)
+            artifact = run_codex_cli_artifact(
+                config=self.config,
+                agent_name=self.name,
+                instructions=instructions,
+                prompt=prompt,
+                output_type=MathPacket,
+            )
+            if artifact is not None:
+                return artifact
             artifact = run_structured_sdk_agent(
                 name="MathEnrichmentAgent",
-                instructions=(
-                    "Create the mathematical packet for the curriculum. Include definitions, "
-                    "assumptions, key LaTeX equations that are safe for Manim MathTex, worked "
-                    "examples, common errors, and notes about rendering risks. Keep notation "
-                    "minimal and pedagogically sound."
-                ),
-                prompt=json.dumps(curriculum.to_public_dict(), indent=2),
+                instructions=instructions,
+                prompt=prompt,
                 model=self.config.model,
                 output_type=MathPacket,
             )
